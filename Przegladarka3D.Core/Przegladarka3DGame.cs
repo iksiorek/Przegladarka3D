@@ -1,4 +1,5 @@
 using Przegladarka3D.Core.Localization;
+using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Xna.Framework;
@@ -10,9 +11,9 @@ namespace Przegladarka3D.Core
 {
     public class Przegladarka3DGame : Game
     {
-        // globalnie do testu jak to dziala
         GraphicsDeviceManager graphicsDeviceManager;
         SceneManager _scenemgr;
+        GuiManager _guimgr;
         InputManager _inputmgr;
         Entity bryla;
 
@@ -32,11 +33,11 @@ namespace Przegladarka3D.Core
         /// </summary>
         protected override void Initialize()
         {
-        IsMouseVisible = true;
-        graphicsDeviceManager.PreferMultiSampling= true;
+            IsMouseVisible = true;
+            graphicsDeviceManager.PreferMultiSampling= true;
             this.Window.AllowUserResizing = true;
             _scenemgr = new(graphicsDeviceManager.GraphicsDevice);
-
+            _guimgr = new(graphicsDeviceManager.GraphicsDevice);
             List<CultureInfo> cultures = LocalizationManager.GetSupportedCultures();
             var languages = new List<CultureInfo>();
             for (int i = 0; i < cultures.Count; i++)
@@ -47,6 +48,7 @@ namespace Przegladarka3D.Core
             LocalizationManager.SetCulture(selectedLanguage);
             
             _scenemgr.Init();
+            _guimgr.Init();
             base.Initialize();
         }
 
@@ -55,8 +57,11 @@ namespace Przegladarka3D.Core
         /// </summary>
         protected override void LoadContent()
         {
-            bryla = new("/run/media/andrzei/Pr_ca/Repozytorium/Przegladarka3D/model/teapot_bin.stl", _scenemgr._konwerter);
+            bryla = new("/run/media/andrzei/Zaraza/Repozytorium/CSharpGame/model/teapot_bin.stl", _scenemgr._konwerter);
             _scenemgr.Entitytest.Add(bryla);
+            Texture2D WindowsBase = Content.Load<Texture2D>("Window_Base");
+            SpriteFont font1 = Content.Load<SpriteFont>("W95F");
+            _guimgr.AddElement(new RollDownList(new Rectangle(0,0,300,100),new Vector2(0,0),WindowsBase,font1,0));
             base.LoadContent();
         }
 
@@ -75,6 +80,7 @@ namespace Przegladarka3D.Core
              // TODO: Add your update logic here
             _inputmgr.Update(gameTime);
             _scenemgr.Update(_inputmgr);
+            //_guimgr.Update(_inputmgr);
             base.Update(gameTime);
         }
 
@@ -86,8 +92,9 @@ namespace Przegladarka3D.Core
         /// </param>
         protected override void Draw(GameTime gameTime)
         {
-        _scenemgr.Draw();
-         base.Draw(gameTime);
+            _scenemgr.Draw();
+            _guimgr.Draw();
+            base.Draw(gameTime);
         }
     }
 }

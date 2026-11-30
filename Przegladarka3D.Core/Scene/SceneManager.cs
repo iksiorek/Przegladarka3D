@@ -22,7 +22,7 @@ public class SceneManager{
         _camera.CreatePerspectiveFOV(45,gdcard,1f,1000f);
 		_konwerter = new();
 		basicEffect = new BasicEffect(gdcard);
-		basicEffect.Alpha = 0.5f;
+		basicEffect.Alpha = 1f;
 		basicEffect.VertexColorEnabled = true;
 	}
 	public void Draw(){
@@ -31,10 +31,10 @@ public class SceneManager{
             //basicEffect.World = worldMatrix;
             
             gdcard.Clear(Color.White);
-            
+            gdcard.DepthStencilState = DepthStencilState.Default;
             RasterizerState rasterizerState1 = new RasterizerState();
-            rasterizerState1.CullMode = CullMode.None;
             rasterizerState1.FillMode = FillMode.Solid;
+			rasterizerState1.CullMode = CullMode.CullClockwiseFace;
             gdcard.RasterizerState = rasterizerState1;
 
             Vector3 lightDirection = -(_camera.camPosition - _camera.camTarget);
@@ -43,8 +43,8 @@ public class SceneManager{
             basicEffect.PreferPerPixelLighting = true;
             basicEffect.DirectionalLight0.Enabled = true;
             basicEffect.DirectionalLight0.Direction = lightDirection;
-            basicEffect.DirectionalLight0.DiffuseColor = Color.White.ToVector3();
-            basicEffect.AmbientLightColor = new Vector3(0.2f);
+            basicEffect.DirectionalLight0.DiffuseColor = Color.Gray.ToVector3();
+            basicEffect.AmbientLightColor = new Vector3(0.1f);
 			foreach(var entry in Entitytest){
 				entry.Draw(gdcard,basicEffect);
 			}
