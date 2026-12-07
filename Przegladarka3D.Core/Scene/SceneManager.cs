@@ -56,6 +56,11 @@ public class SceneManager{
 		}else _camera.EndArcball();
 		_camera.Zoom(iomanager.GetMouseScrollDelta());
 	}
+
+	public void UpdateProjection()
+	{
+	    _camera.CreatePerspectiveFOV(45f, gdcard, 0.1f, 1000f);
+	}
 }
 public class Kamera{
 	

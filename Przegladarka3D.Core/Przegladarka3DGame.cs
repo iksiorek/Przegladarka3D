@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Przegladarka3D.Core.Scene;
 using Przegladarka3D.Core.Gui;
+using System;
 
 namespace Przegladarka3D.Core
 {
@@ -27,15 +28,12 @@ namespace Przegladarka3D.Core
             _inputmgr = new();
         }
 
-        /// <summary>
-        /// Initializes the game, including setting up localization and adding the 
-        /// initial screens to the ScreenManager.
-        /// </summary>
         protected override void Initialize()
         {
             IsMouseVisible = true;
             graphicsDeviceManager.PreferMultiSampling= true;
             this.Window.AllowUserResizing = true;
+
             _scenemgr = new(graphicsDeviceManager.GraphicsDevice);
             _guimgr = new(graphicsDeviceManager.GraphicsDevice);
             List<CultureInfo> cultures = LocalizationManager.GetSupportedCultures();
@@ -49,28 +47,30 @@ namespace Przegladarka3D.Core
             
             _scenemgr.Init();
             _guimgr.Init();
+            this.Window.ClientSizeChanged += OnClientSizeChanged;
             base.Initialize();
         }
 
-        /// <summary>
-        /// Loads game content, such as textures and particle systems.
-        /// </summary>
         protected override void LoadContent()
         {
             bryla = new("/run/media/andrzei/Zaraza/Repozytorium/CSharpGame/model/teapot_bin.stl", _scenemgr._konwerter);
             _scenemgr.Entitytest.Add(bryla);
-            Texture2D WindowsBase = Content.Load<Texture2D>("Window_Base");
-            SpriteFont font1 = Content.Load<SpriteFont>("W95F");
-            _guimgr.AddElement(new RollDownList(new Rectangle(0,0,300,100),new Vector2(0,0),WindowsBase,font1,0));
+            Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
+            //SpriteFont font1 = Content.Load<SpriteFont>("W95F");
+            _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
             base.LoadContent();
         }
 
-        /// <summary>
-        /// Updates the game's logic, called once per frame.
-        /// </summary>
-        /// <param name="gameTime">
-        /// Provides a snapshot of timing values used for game updates.
-        /// </param>
+        private void OnClientSizeChanged(object sender, EventArgs e)
+        {
+            if (Window.ClientBounds.Width <= 0 || Window.ClientBounds.Height <= 0)
+                return;
+            graphicsDeviceManager.PreferredBackBufferWidth = Window.ClientBounds.Width;
+            graphicsDeviceManager.PreferredBackBufferHeight = Window.ClientBounds.Height;
+            graphicsDeviceManager.ApplyChanges();
+            _scenemgr.UpdateProjection();
+        }
+
         protected override void Update(GameTime gameTime)
         {
             // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is pressed.
@@ -84,12 +84,6 @@ namespace Przegladarka3D.Core
             base.Update(gameTime);
         }
 
-        /// <summary>
-        /// Draws the game's graphics, called once per frame.
-        /// </summary>
-        /// <param name="gameTime">
-        /// Provides a snapshot of timing values used for rendering.
-        /// </param>
         protected override void Draw(GameTime gameTime)
         {
             _scenemgr.Draw();

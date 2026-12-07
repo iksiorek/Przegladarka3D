@@ -1,9 +1,10 @@
 using Przegladarka3D.Core.Gui;
 namespace Przegladarka3D.Core.Scene;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-public class Entity: Object3D{
+public class Entity: Object3D,IDisposable{
 
 	struct VertexPositionColorNormal
 	{
@@ -18,6 +19,7 @@ public class Entity: Object3D{
 	        new VertexElement(sizeof(float) * 3 + 4, VertexElementFormat.Vector3, VertexElementUsage.Normal, 0)
 	    );
 	}
+	bool _disposed;
 	Matrix originModel;
 	VertexPositionColorNormal[] mesh;
 	VertexBuffer vertexBuffer;
@@ -48,11 +50,13 @@ public class Entity: Object3D{
 
     }
 	public override void Draw(GraphicsDevice graphicsDevice, BasicEffect effect){
-		
+
+			if(indexbuffer == null){
             vertexBuffer = new VertexBuffer(graphicsDevice, VertexPositionColorNormal.VertexDeclaration ,mesh.Length, BufferUsage.WriteOnly);
             vertexBuffer.SetData(mesh);
             indexbuffer = new IndexBuffer(graphicsDevice,IndexElementSize.ThirtyTwoBits,indicies.Length, BufferUsage.WriteOnly);
             indexbuffer.SetData<int>(indicies,0,indicies.Length);            
+			}		
 
 			graphicsDevice.SetVertexBuffer(vertexBuffer);
 			graphicsDevice.Indices = indexbuffer;
@@ -92,4 +96,16 @@ public class Entity: Object3D{
 		}
 		return new Vector3((xMin+xMax)/2,(yMin+yMax)/2,(zMin+zMax)/2); 
 	}
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        vertexBuffer?.Dispose();
+        vertexBuffer = null;
+
+        indexbuffer?.Dispose();
+        indexbuffer = null;
+    }
 }
