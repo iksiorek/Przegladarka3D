@@ -1,8 +1,6 @@
-
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
-using Przegladarka3D.Core.Gui;
 
 public abstract class Elements{
 	public Rectangle size{get;set;}
@@ -15,6 +13,10 @@ public abstract class Elements{
 		texturelist = new ();
 		texturelist.Add(tex);
 		zindex = zind;
+	}
+	public bool IsCursorInArea(Vector2 mousepos){
+		if((pos.X <= mousepos.X && mousepos.X <= pos.X+size.Width) && (pos.Y<= mousepos.Y && mousepos.Y <= pos.Y+size.Height)) return true;
+		return false;
 	}
 	public abstract void Draw(SpriteBatch sp);
 	public abstract void Update();

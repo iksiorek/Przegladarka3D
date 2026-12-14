@@ -116,7 +116,6 @@ public class Kamera{
 		_dragging = false;
 	}
 
-	//rzutowanie ruchu myszy na ruch po "kuli"
 	private Vector3 ProjectToSphere(Vector2 mousePos, int width, int height){
 	    float scale = (Math.Min(width, height) - 1f) / ArcballSensitivity;
 		float x = (2f * mousePos.X - width + 1f) / scale;
@@ -143,9 +142,6 @@ public class Kamera{
 	    float angle = MathF.Acos(cosTheta);
 	    return Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis), angle);
 	}
-
-
-	
 
 	public void Zoom(float val){
 		_radius = MathHelper.Clamp(_radius - val/zoomSensitivity, 5f, 900f);

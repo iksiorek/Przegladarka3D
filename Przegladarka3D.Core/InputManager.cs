@@ -36,6 +36,9 @@ public class InputManager{
 	public bool GetButtonMouseState(MouseButton buttonmouse){
 		return StateOf(_currentmouseState, buttonmouse) == ButtonState.Pressed;
 	}
+	public bool IsMouseCliked(MouseButton buttonmouse){
+		return StateOf(_currentmouseState, buttonmouse) == ButtonState.Pressed && StateOf(_previousmouseState, buttonmouse) == ButtonState.Released;
+	}
 
 	// czy krotka nie bylaby szybsza ? TO DO: kiedys sprawdzic
 	public Vector2 GetDeltaMouseXY(){

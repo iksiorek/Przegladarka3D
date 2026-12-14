@@ -23,7 +23,6 @@ namespace Przegladarka3D.Core
             graphicsDeviceManager = new GraphicsDeviceManager(this);
             Services.AddService(typeof(GraphicsDeviceManager), graphicsDeviceManager);
             Content.RootDirectory = "Content";
-            // Configure screen orientations.
             graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
             _inputmgr = new();
         }
@@ -56,7 +55,6 @@ namespace Przegladarka3D.Core
             bryla = new("/run/media/andrzei/Zaraza/Repozytorium/CSharpGame/model/teapot_bin.stl", _scenemgr._konwerter);
             _scenemgr.Entitytest.Add(bryla);
             Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
-            //SpriteFont font1 = Content.Load<SpriteFont>("W95F");
             _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
             base.LoadContent();
         }
@@ -73,14 +71,13 @@ namespace Przegladarka3D.Core
 
         protected override void Update(GameTime gameTime)
         {
-            // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is pressed.
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed
                 || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
              // TODO: Add your update logic here
             _inputmgr.Update(gameTime);
             _scenemgr.Update(_inputmgr);
-            //_guimgr.Update(_inputmgr);
+            _guimgr.Update(_inputmgr);
             base.Update(gameTime);
         }
 
