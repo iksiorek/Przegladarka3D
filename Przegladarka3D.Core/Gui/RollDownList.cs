@@ -1,10 +1,11 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
-using Przegladarka3D.Core.Gui;
+using System;
+
 
 public class RollDownList: Elements{
 	bool _opened;
+	bool _lastopen;
 	int texturenumber = 0;
 	Vector2 Origin = new (0,0);
 	public RollDownList(Rectangle sizetex, Vector2 position, Texture2D tex,int zind): base(sizetex,position,tex,zind){
@@ -15,9 +16,14 @@ public class RollDownList: Elements{
 		//sp.DrawString(fontText,"test",Center,Color.Black,0, new Vector2(0,0),5,SpriteEffects.None,zindex+1);
 	}
 	public override void Update(){
-
+		if(_opened){
+			Console.WriteLine("wcisniety!!");
+		}else{
+			Console.WriteLine("Nie wcisnieto!!");
+		}
 	}
-	public void Clicked(){ _opened = true;}
+	public void OnClick(){ _opened = true;}
+	public void OnDown(){ _opened = false;}
 	public bool IsOpened(){
 		return _opened;
 	}

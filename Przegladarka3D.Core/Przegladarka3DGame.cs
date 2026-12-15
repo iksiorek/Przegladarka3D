@@ -52,7 +52,7 @@ namespace Przegladarka3D.Core
 
         protected override void LoadContent()
         {
-            bryla = new("/run/media/andrzei/Zaraza/Repozytorium/CSharpGame/model/teapot_bin.stl", _scenemgr._konwerter);
+            bryla = new("/run/media/andrzei/Pr_ca/Repozytorium/Przegladarka3D/model/teapot_bin.stl", _scenemgr._konwerter);
             _scenemgr.Entitytest.Add(bryla);
             Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
             _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
