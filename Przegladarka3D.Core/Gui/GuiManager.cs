@@ -1,52 +1,45 @@
 using System;
-using Przegladarka3D.Core.Localization;
 using System.Collections.Generic;
-using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Przegladarka3D.Core.Gui{
 	public class GuiManager{
-		GraphicsDevice graphicsdevice;
-		SpriteBatch spriteBatch;
-		List<Elements> _elementslist;
+
+		GraphicsDevice _graphicsDevice;
+		SpriteBatch _spriteBatch;
+		List<Elements> _elementsList;
+
 		public GuiManager(GraphicsDevice grapd){
-			graphicsdevice = grapd;
-			spriteBatch = new SpriteBatch(graphicsdevice);
+			_graphicsDevice = grapd;
+			_spriteBatch = new SpriteBatch(_graphicsDevice);
 		}
+
 		public void Init(){
-			_elementslist = new ();
+			_elementsList = new ();
 		}
 
 		public void Update(InputManager iomanager){
 			if(iomanager.IsMouseCliked(MouseButton.Left)){
-				foreach(Elements obj in _elementslist){
-					if(obj.IsCursorInArea(iomanager.GetMousePos())){
-						if(obj.GetType() == typeof(RollDownList)){
-							RollDownList rdlobj = (RollDownList)obj;
-							rdlobj.OnClick();
-						}						
-					}else{
-							if(obj.GetType() == typeof(RollDownList)){
-								RollDownList rdlobj = (RollDownList)obj;
-								rdlobj.OnDown();
-							}
-					}
+				foreach(IClick obj in _elementsList){
+					if(obj.IsCursorInArea(iomanager.GetMousePos())) obj.OnClick(); else obj.NotClicked();
 				}
 			}
-			foreach(Elements obj in _elementslist){
+			foreach(Elements obj in _elementsList){
 				obj.Update();
 			}
 		}
+
 		public void Draw(){
-			spriteBatch.Begin(blendState: BlendState.AlphaBlend,samplerState: SamplerState.PointClamp);
-			foreach(Elements obj in _elementslist){
-				obj.Draw(spriteBatch);
+			_spriteBatch.Begin(blendState: BlendState.AlphaBlend,samplerState: SamplerState.PointClamp);
+			foreach(Elements obj in _elementsList){
+				obj.Draw(_spriteBatch);
 			}
-			spriteBatch.End();
+			_spriteBatch.End();
 		}
+
 		public void AddElement(Elements element){
-			_elementslist.Add(element);
+			_elementsList.Add(element);
 		}
 	}
 
