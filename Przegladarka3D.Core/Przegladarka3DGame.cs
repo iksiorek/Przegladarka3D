@@ -12,29 +12,37 @@ namespace Przegladarka3D.Core
 {
     public class Przegladarka3DGame : Game
     {
-        GraphicsDeviceManager _graphicsDeviceManager;
+        GraphicsDeviceManager graphicsDeviceManager;
         SceneManager _scenemgr;
         GuiManager _guimgr;
         InputManager _inputmgr;
-        Entity _bryla;
+        Entity bryla;
 
         public Przegladarka3DGame()
         {
-            _graphicsDeviceManager = new GraphicsDeviceManager(this);
-            Services.AddService(typeof(GraphicsDeviceManager), _graphicsDeviceManager);
+            graphicsDeviceManager = new GraphicsDeviceManager(this);
+            Services.AddService(typeof(GraphicsDeviceManager), graphicsDeviceManager);
             Content.RootDirectory = "Content";
-            _graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
+            graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
+            _inputmgr = new();
         }
 
         protected override void Initialize()
         {
             IsMouseVisible = true;
-            _graphicsDeviceManager.PreferMultiSampling= true;
+            graphicsDeviceManager.PreferMultiSampling= true;
             this.Window.AllowUserResizing = true;
 
-            _inputmgr = new();
-            _scenemgr = new(_graphicsDeviceManager.GraphicsDevice);
-            _guimgr = new(_graphicsDeviceManager.GraphicsDevice);
+            _scenemgr = new(graphicsDeviceManager.GraphicsDevice);
+            _guimgr = new(graphicsDeviceManager.GraphicsDevice);
+            List<CultureInfo> cultures = LocalizationManager.GetSupportedCultures();
+            var languages = new List<CultureInfo>();
+            for (int i = 0; i < cultures.Count; i++)
+            {
+                languages.Add(cultures[i]);
+            }
+            var selectedLanguage = LocalizationManager.DEFAULT_CULTURE_CODE;
+            LocalizationManager.SetCulture(selectedLanguage);
             
             _scenemgr.Init();
             _guimgr.Init();
@@ -44,9 +52,8 @@ namespace Przegladarka3D.Core
 
         protected override void LoadContent()
         {
-        // TO DO: poprawic tak to nie ma byc.
-            _bryla = new("/run/media/andrzei/Pr_ca/Repozytorium/Przegladarka3D/model/teapot_bin.stl", _scenemgr._konwerter);
-            _scenemgr.Entitytest.Add(_bryla);
+            bryla = new("/run/media/andrzei/Pr_ca/Repozytorium/Przegladarka3D/model/teapot_bin.stl", _scenemgr._konwerter);
+            _scenemgr.Entitytest.Add(bryla);
             Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
             _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
             base.LoadContent();
@@ -56,14 +63,18 @@ namespace Przegladarka3D.Core
         {
             if (Window.ClientBounds.Width <= 0 || Window.ClientBounds.Height <= 0)
                 return;
-            _graphicsDeviceManager.PreferredBackBufferWidth = Window.ClientBounds.Width;
-            _graphicsDeviceManager.PreferredBackBufferHeight = Window.ClientBounds.Height;
-            _graphicsDeviceManager.ApplyChanges();
+            graphicsDeviceManager.PreferredBackBufferWidth = Window.ClientBounds.Width;
+            graphicsDeviceManager.PreferredBackBufferHeight = Window.ClientBounds.Height;
+            graphicsDeviceManager.ApplyChanges();
             _scenemgr.UpdateProjection();
         }
 
         protected override void Update(GameTime gameTime)
         {
+            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed
+                || Keyboard.GetState().IsKeyDown(Keys.Escape))
+                Exit();
+             // TODO: Add your update logic here
             _inputmgr.Update(gameTime);
             _scenemgr.Update(_inputmgr);
             _guimgr.Update(_inputmgr);
