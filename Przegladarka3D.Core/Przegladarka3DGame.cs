@@ -44,9 +44,7 @@ namespace Przegladarka3D.Core
 
         protected override void LoadContent()
         {
-        // TO DO: poprawic tak to nie ma byc.
-            //_bryla = new("/run/media/andrzei/Pr_ca/Repozytorium/Przegladarka3D/model/teapot_bin.stl", _scenemgr._konwerter);
-            //_scenemgr.Entitytest.Add(_bryla);
+        // TO DO: Dodac prosty meneger tekstur.
             Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
             _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
             base.LoadContent();

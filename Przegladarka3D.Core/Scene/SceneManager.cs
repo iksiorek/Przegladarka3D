@@ -47,7 +47,8 @@ public class SceneManager{
             _basicEffect.DirectionalLight0.Direction = lightDirection;
             _basicEffect.DirectionalLight0.DiffuseColor = Color.Gray.ToVector3();
             _basicEffect.AmbientLightColor = new Vector3(0.1f);
-			foreach(var entry in Entitytest){
+			foreach(var entry in _objectsList)
+			{
 				entry.Draw(_graphicsDeviceEntry,_basicEffect);
 			}
 	}
@@ -67,3 +68,4 @@ public class SceneManager{
 	    _camera.CreatePerspectiveFOV(45f, _graphicsDeviceEntry, 0.1f, 1000f);
 	}
 }
+					
