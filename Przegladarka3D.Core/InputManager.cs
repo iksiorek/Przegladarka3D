@@ -7,18 +7,18 @@ public enum MouseButton{ Left, Middle, Right, X1, X2 }
 public class InputManager{
 	KeyboardState _currentKeyboard;
 	KeyboardState _previousKeyboard;
-	MouseState _currentmouseState;	
-	MouseState _previousmouseState;	
+	MouseState _currentMouseState;	
+	MouseState _previousMouseState;	
 
 	public InputManager(){
-		_currentmouseState = Mouse.GetState();
-		_previousmouseState = _currentmouseState;
+		_currentMouseState = Mouse.GetState();
+		_previousMouseState = _currentMouseState;
 	}
 	public void Update(GameTime gameTime){
 		_previousKeyboard = _currentKeyboard;
         _currentKeyboard = Keyboard.GetState();
-		_previousmouseState = _currentmouseState;
-		_currentmouseState = Mouse.GetState();
+		_previousMouseState = _currentMouseState;
+		_currentMouseState = Mouse.GetState();
 	}
 
 	static ButtonState StateOf(MouseState state, MouseButton button){
@@ -33,22 +33,21 @@ public class InputManager{
 	}
 
 	// sprawdzenie danego przycisku
-	public bool GetButtonMouseState(MouseButton buttonmouse){
-		return StateOf(_currentmouseState, buttonmouse) == ButtonState.Pressed;
+	public bool GetButtonMouseState(MouseButton buttonMouse){
+		return StateOf(_currentMouseState, buttonMouse) == ButtonState.Pressed;
 	}
-	public bool IsMouseCliked(MouseButton buttonmouse){
-		return StateOf(_currentmouseState, buttonmouse) == ButtonState.Pressed && StateOf(_previousmouseState, buttonmouse) == ButtonState.Released;
+	public bool IsMouseCliked(MouseButton buttonMouse){
+		return StateOf(_currentMouseState, buttonMouse) == ButtonState.Pressed && StateOf(_previousMouseState, buttonMouse) == ButtonState.Released;
 	}
 
-	// czy krotka nie bylaby szybsza ? TO DO: kiedys sprawdzic
 	public Vector2 GetDeltaMouseXY(){
-				return new Vector2((_currentmouseState.X - _previousmouseState.X),(_currentmouseState.Y - _previousmouseState.Y));
+				return new Vector2((_currentMouseState.X - _previousMouseState.X),(_currentMouseState.Y - _previousMouseState.Y));
 	}
 	public int GetMouseScrollDelta(){
-		return _currentmouseState.ScrollWheelValue-_previousmouseState.ScrollWheelValue;
+		return _currentMouseState.ScrollWheelValue-_previousMouseState.ScrollWheelValue;
 	}
 	public Vector2 GetMousePos(){
-		return new Vector2(_currentmouseState.X,_currentmouseState.Y);
+		return new Vector2(_currentMouseState.X,_currentMouseState.Y);
 	}
 
 	public bool IsKeyDown(Keys key){
