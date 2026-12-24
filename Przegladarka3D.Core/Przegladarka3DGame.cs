@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Przegladarka3D.Core.Scene;
 using Przegladarka3D.Core.Gui;
 using System;
@@ -44,7 +43,6 @@ namespace Przegladarka3D.Core
 
         protected override void LoadContent()
         {
-        // TO DO: Dodac prosty meneger tekstur.
             Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
             _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
             base.LoadContent();
