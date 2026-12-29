@@ -15,6 +15,7 @@ namespace Przegladarka3D.Core
         SceneManager _scenemgr;
         GuiManager _guimgr;
         InputManager _inputmgr;
+        TextureManager _texturemgr;
         Entity _bryla;
 
         public Przegladarka3DGame()
@@ -32,9 +33,10 @@ namespace Przegladarka3D.Core
             this.Window.AllowUserResizing = true;
 
             _inputmgr = new();
+            _texturemgr = new(Content,_graphicsDeviceManager.GraphicsDevice);                        
             _scenemgr = new(_graphicsDeviceManager.GraphicsDevice);
             _guimgr = new(_graphicsDeviceManager.GraphicsDevice);
-            
+
             _scenemgr.Init();
             _guimgr.Init();
             this.Window.ClientSizeChanged += OnClientSizeChanged;
@@ -43,9 +45,18 @@ namespace Przegladarka3D.Core
 
         protected override void LoadContent()
         {
-            Texture2D WindowsBase = Content.Load<Texture2D>("Pliki_button_1");
-            _guimgr.AddElement(new RollDownList(new Rectangle(0,0,WindowsBase.Width,WindowsBase.Height),new Vector2(0,0),WindowsBase,0));
+            _texturemgr.Init();
+            _texturemgr.CreateTextureFromExist("UI","RDL_base",new Rectangle(0,0,200,100),new Rectangle(460,519,26,23),new Rectangle(0,0,3,3));
+            var txtlist = _texturemgr.Texture2Dlist;
+            var fontlist = _texturemgr.FontList;
+            _guimgr.AddElement(new RollDownList("Witam w podziemiach",fontlist[0],new Rectangle(0,0,txtlist["RDL_base"].Width,txtlist["RDL_base"].Height),txtlist["RDL_base"],0));
             base.LoadContent();
+        }
+
+        protected override void UnloadContent()
+        {
+            _texturemgr?.Dispose();
+            base.UnloadContent();
         }
 
         private void OnClientSizeChanged(object sender, EventArgs e)

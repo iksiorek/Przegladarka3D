@@ -30,6 +30,7 @@ public class Entity: Object3D,IDisposable{
 	{
 		_color = meshColor;			
 			//Poprawic kiedys 
+			// TODO: zainicjalizowac _mesh
             for(int i = 0; i < posVerticles.Length; i++)
 			{
                 _mesh[i].Color = _color;

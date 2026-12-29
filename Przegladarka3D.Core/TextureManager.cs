@@ -1,15 +1,13 @@
 using System;
-using Przegladarka3D.Core.Localization;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
-using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 
-public class TextureManager
+public class TextureManager : IDisposable
 {
-	Dictionary<String,Texture2D> _texture2Dlist;
-	SpriteFont[] _fontList;
+	public Dictionary<String,Texture2D> Texture2Dlist{get; private set;}
+	public SpriteFont[] FontList{get; private set;}
 	ContentManager _contentManager;
 	GraphicsDevice _graphicsDevice;
 	//Texture3D[] _texture3Dlist;
@@ -18,70 +16,77 @@ public class TextureManager
 	{
 		_contentManager = contentManager;
 		_graphicsDevice = graphicsDevice;
-		_texture2Dlist = new();
+		Texture2Dlist = new();
 	}	
 	public void Init()
 	{
 		Func<string,Texture2D> load2D = name => _contentManager.Load<Texture2D>(name);
 		Func<string,SpriteFont> loadFont = name => _contentManager.Load<SpriteFont>(name);
-        _texture2Dlist.Add("UI",load2D("UI_Theme.png")) ;	
-		_fontList = [loadFont("tahoma"),loadFont("framdit")];
-	}
-	
-	int GetPosFromColorArray(int x, int y,int width, int height)
-	{
-		if( x >= width || y >= height) return -1;
-		return  x + y*height;
-	}
-	void Slice9Texture(Color[] dst, Color[] src,Rectangle corners, Rectangle topBottomMid,Rectangle srcRect, Rectangle dstRect)
-	{
-	// TODO: POPRAWIC TO.
-	// rogi >:) i pionowe krawedzie ||
-		for(int i = 0; i<corners.Width;i++)
-		{
-			for(int j = 0; j<corners.Height;j++)
-			{
-				dst[GetPosFromColorArray(i,j,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i,j,srcRect.Width,srcRect.Height)];
-				dst[GetPosFromColorArray(i+dstRect.Width-corners.Width,j,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i+srcRect.Width-corners.Width,j,srcRect.Width,srcRect.Height)];
-				dst[GetPosFromColorArray(i,j+dstRect.Height-corners.Height,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i,j+srcRect.Height-corners.Height,srcRect.Width,srcRect.Height)];
-				dst[GetPosFromColorArray(i+dstRect.Width-corners.Width,j+dstRect.Height-corners.Height,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i+srcRect.Width-corners.Width,j+srcRect.Height-corners.Height,srcRect.Width,srcRect.Height)];
-			}
-			for(int j = 0; j<dstRect.Height-2*corners.Height;j++)
-			{
-				dst[GetPosFromColorArray(i,j+corners.Height,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i,j+corners.Height,srcRect.Width,srcRect.Height)];
-				dst[GetPosFromColorArray(i+dstRect.Width-corners.Width,j+corners.Height,dstRect.Width,dstRect.Height)] = src[GetPosFromColorArray(i+dstRect.Width-corners.Width,j+corners.Height,srcRect.Width,srcRect.Height)];
-				
-			}
-		}
-		//gora dol srodek
-		for(int i = 0; i <dstRect.Width - 2*corners.Width;)
-		{
-			for (int k = 0; k < topBottomMid.Width; k++)
-			{
-				if(!(i <dstRect.Width - 2*corners.Width)) break;
-				for(int j = 0; j<topBottomMid.Height;j++)
-				{
-					dst[GetPosFromColorArray(i+corners.Width,j,dstRect.Width - 2*corners.Width,dstRect.Height)]= src[GetPosFromColorArray(k,j,topBottomMid.Width,topBottomMid.Height)];
-					dst[GetPosFromColorArray(i+corners.Width,j+dstRect.Height-corners.Height,dstRect.Width - 2*corners.Width,dstRect.Height)]= src[GetPosFromColorArray(k,j,topBottomMid.Width,topBottomMid.Height)];
-				}
-				i++;
-			}
-		}
-		//srodek
 
+        Texture2Dlist.Add("UI",load2D("UI_Theme")) ;	
+		FontList = [loadFont("tahoma"),loadFont("framdit")];
 	}
 
-	public void CreateTextureFromExist(String textureName, String newTextureName,Rectangle dstRect, Rectangle srcRect, Rectangle[] CutRectangles)
+	int MapCoord(int coord, int dstSize, int srcSize, int border, int srcMidSize)
+	{
+	    if (coord < border)
+	        return coord;
+
+	    if (coord >= dstSize - border)
+	        return srcSize - (dstSize - coord);
+
+	    //return border + ((coord - border) % srcMidSize);
+		float t = (float)(coord - border) / Math.Max(1, dstSize - 2 * border);
+	    return border + (int)(t * (srcMidSize - 1));
+	}
+
+	void Slice9Texture(Color[] dst, Color[] src, Rectangle corners, Rectangle srcRect, Rectangle dstRect)
+	{
+	    int cw = corners.Width;
+	    int ch = corners.Height;
+
+	    int srcW = srcRect.Width;
+	    int srcH = srcRect.Height;
+	    int dstW = dstRect.Width;
+	    int dstH = dstRect.Height;
+
+	    int srcMidW = Math.Max(1, srcW - 2 * cw);
+	    int srcMidH = Math.Max(1, srcH - 2 * ch);
+
+	    for (int y = 0; y < dstH; y++)
+	    {
+	        int sy = MapCoord(y, dstH, srcH, ch, srcMidH);
+	        int dstRow = y * dstW;
+	        int srcRow = sy * srcW;
+
+	        for (int x = 0; x < dstW; x++)
+	        {
+	            int sx = MapCoord(x, dstW, srcW, cw, srcMidW);
+
+	            dst[dstRow + x] = src[srcRow + sx];
+	        }
+	    }
+	}
+	public void CreateTextureFromExist(String textureName, String newTextureName,Rectangle dstRect, Rectangle srcRect, Rectangle cornerSize)
 	{	
-		if(CutRectangles.Length > 2){ Console.WriteLine("Podales wiecej niz dwa arg do wyciecia !!!"); return;}
 		Texture2D cropTexture = new Texture2D(_graphicsDevice,dstRect.Width, dstRect.Height);
+
 		Color[] cropTextureColor = new Color[dstRect.Width*dstRect.Height];
 		Color[] originalTexturePart = new Color[srcRect.Width*srcRect.Height];
-		_texture2Dlist[textureName].GetData<Color>(0, srcRect, originalTexturePart,0,originalTexturePart.Length);
 
-		
+		Texture2Dlist[textureName].GetData<Color>(0, srcRect, originalTexturePart,0,originalTexturePart.Length);
+
+		Slice9Texture(cropTextureColor,originalTexturePart,cornerSize,srcRect,dstRect);
+
 		cropTexture.SetData<Color>(cropTextureColor);		
-		_texture2Dlist.Add(newTextureName,cropTexture);
+		Texture2Dlist.Add(newTextureName,cropTexture);
 	}
-
+	public void Dispose()
+	{
+		foreach(var tex in Texture2Dlist.Values)
+		{
+			if (tex != null && ! tex.IsDisposed) tex.Dispose();
+		}
+		Texture2Dlist.Clear();
+	}
 }
