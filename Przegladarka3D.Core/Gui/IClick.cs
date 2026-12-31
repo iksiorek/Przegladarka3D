@@ -1,10 +1,18 @@
 using Microsoft.Xna.Framework;
 
-interface IClick{
-	
-	bool IsCursorInArea(Vector2 mousepos);
+interface IHitTest
+{
+	bool IsCursorInArea(Vector2 mousePos);
+}
+
+interface IClick : IHitTest
+{
 	void OnClick();
 	void NotClicked();
-//	void OnHover();
-	
+}
+
+interface IHover
+{
+	void OnHover();
+	void NotHovered();
 }

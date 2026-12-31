@@ -8,6 +8,10 @@ public class TextureManager : IDisposable
 {
 	public Dictionary<String,Texture2D> Texture2Dlist{get; private set;}
 	public SpriteFont[] FontList{get; private set;}
+	public SpriteFont FontMenu{get; private set;}
+	public SpriteFont FontButton{get; private set;}
+	public SpriteFont FontPanelTitle{get; private set;}
+	public SpriteFont FontRow{get; private set;}
 	ContentManager _contentManager;
 	GraphicsDevice _graphicsDevice;
 	//Texture3D[] _texture3Dlist;
@@ -25,6 +29,10 @@ public class TextureManager : IDisposable
 
         Texture2Dlist.Add("UI",load2D("UI_Theme")) ;	
 		FontList = [loadFont("tahoma"),loadFont("framdit")];
+		FontMenu = loadFont("FontMenu");
+		FontButton = loadFont("FontButton");
+		FontPanelTitle = loadFont("FontPanelTitle");
+		FontRow = loadFont("FontRow");
 	}
 
 	int MapCoord(int coord, int dstSize, int srcSize, int border, int srcMidSize)
@@ -67,19 +75,30 @@ public class TextureManager : IDisposable
 	        }
 	    }
 	}
-	public void CreateTextureFromExist(String textureName, String newTextureName,Rectangle dstRect, Rectangle srcRect, Rectangle cornerSize)
+	public Texture2D CreateTextureFromExist(String newTextureName, Rectangle dstRect, Rectangle srcRect, Rectangle cornerSize)
 	{	
+		if(Texture2Dlist.ContainsKey(newTextureName)) return Texture2Dlist[newTextureName];
+
 		Texture2D cropTexture = new Texture2D(_graphicsDevice,dstRect.Width, dstRect.Height);
 
 		Color[] cropTextureColor = new Color[dstRect.Width*dstRect.Height];
 		Color[] originalTexturePart = new Color[srcRect.Width*srcRect.Height];
 
-		Texture2Dlist[textureName].GetData<Color>(0, srcRect, originalTexturePart,0,originalTexturePart.Length);
+		Texture2Dlist[GuiStyle.TextureName].GetData<Color>(0, srcRect, originalTexturePart,0,originalTexturePart.Length);
 
 		Slice9Texture(cropTextureColor,originalTexturePart,cornerSize,srcRect,dstRect);
 
 		cropTexture.SetData<Color>(cropTextureColor);		
 		Texture2Dlist.Add(newTextureName,cropTexture);
+		return cropTexture;
+	}
+	public List<Texture2D> CreateTextureSet(String key, Rectangle dstRect)
+	{
+		List<Texture2D> textureSet = new ();
+		textureSet.Add(CreateTextureFromExist(key,dstRect,GuiStyle.SrcBase,GuiStyle.Corner));
+		textureSet.Add(CreateTextureFromExist(key+"_hover",dstRect,GuiStyle.SrcHover,GuiStyle.Corner));
+		textureSet.Add(CreateTextureFromExist(key+"_press",dstRect,GuiStyle.SrcPress,GuiStyle.Corner));
+		return textureSet;
 	}
 	public void Dispose()
 	{
